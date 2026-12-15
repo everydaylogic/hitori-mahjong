@@ -76,7 +76,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #hand button.off .t{opacity:.42}
 #hand button.sel{transform:translateY(-14px)}
 #hand button.ok .t{box-shadow:0 0 0 4px var(--gold)}
-#hand .ms{display:flex;margin-left:12px;--w:calc(var(--tw)*.64)}
+#hand .ms{display:flex;margin-left:12px;--w:var(--mw)}
 #menuB{position:absolute;z-index:5;left:10px;top:10px;min-width:92px;min-height:48px;border-radius:10px;background:var(--deep);border:2px solid var(--line);font-size:18px}
 #call{position:absolute;z-index:8;padding:6px 28px;border-radius:16px;background:var(--ivory);color:var(--red);font-size:44px;font-weight:800;line-height:1.4;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 /* 画面 */
@@ -117,7 +117,7 @@ h3{margin-top:22px;font-size:22px;color:var(--red)}
 .sc .up{color:#14603f;font-weight:700}.sc .dn{color:var(--red)}
 .sc tr.me{font-weight:700}
 .win2{margin-top:18px;padding-top:14px;border-top:3px solid var(--ink)}
-@media(max-width:600px){#menuB{min-width:0;min-height:44px;padding:0 8px;font-size:14px}.card{padding:16px 14px}.ys{font-size:17px;column-gap:14px}.sc{font-size:18px}.seg button{font-size:17px;min-height:48px}.yk{font-size:15px;grid-template-columns:7.5em 3.2em minmax(0,1fr)}#title h1{font-size:48px;margin:12px 0}}
+@media(max-width:600px){#s1,#s3{padding-top:50px}#info{padding:6px 10px}#info .d{margin-left:10px}#menuB{min-width:0;min-height:44px;padding:0 8px;font-size:14px}.card{padding:16px 14px}.ys{font-size:17px;column-gap:14px}.sc{font-size:18px}.seg button{font-size:17px;min-height:48px}.yk{font-size:15px;grid-template-columns:7.5em 3.2em minmax(0,1fr)}#title h1{font-size:48px;margin:12px 0}}
 @media(max-height:820px) and (min-width:900px){#title h1{font-size:50px;margin:10px 0 8px}.big{min-height:66px}}
 </style>
 </head>
@@ -213,10 +213,11 @@ var MJ = (function () {
     }
     return s;
   }
-  function waitsOf(c, melds) {
+  /* own: 鳴いた分も含めて自分が持っている枚数。4枚使い切った牌は待ちに数えない */
+  function waitsOf(c, melds, own) {
     var w = [];
     if (shanten(c, melds) !== 0) return w;
-    for (var t = 0; t < 34; t++) if (c[t] < 4) {
+    for (var t = 0; t < 34; t++) if (c[t] < 4 && (!own || own[t] < 4)) {
       c[t]++; if (shanten(c, melds) === -1) w.push(t); c[t]--;
     }
     return w;
@@ -425,7 +426,7 @@ var MJ = (function () {
     G.ask = null; G.result = null; G.ev = { k: 'deal' }; G.phase = 'draw';
   }
   function sortHand(p) { p.hand.sort(function (a, b) { return a - b; }); }
-  function setWaits(p) { p.waits = waitsOf(counts(p.hand), p.melds.length); }
+  function setWaits(p) { p.waits = waitsOf(counts(p.hand), p.melds.length, counts(tilesAll(p))); }
   function remaining(G) { return 122 - G.pos - G.kans; }
   function seatWind(G, p) { return E + (p - G.dealer + 4) % 4; }
   function doraNext(t) {
@@ -467,14 +468,14 @@ var MJ = (function () {
       if (!a.discards.length) a.discards = p.hand.slice();
       return a;
     }
-    var ids = p.hand.concat([p.drawn]), c = counts(ids), rem = remaining(G), t;
+    var ids = p.hand.concat([p.drawn]), c = counts(ids), rem = remaining(G), t, own = counts(tilesAll(p).concat([p.drawn]));
     a.tsumo = !!judge(G, q, p.drawn, true);
     if (rem > 0 && G.kans < 4) {
       for (t = 0; t < 34; t++) if (c[t] === 4) {
         if (!p.riichi) a.ankan.push(t);
         else if (t === T(p.drawn)) {
           var c2 = c.slice(); c2[t] = 0;
-          if (waitsOf(c2, p.melds.length + 1).join() === p.waits.join()) a.ankan.push(t);
+          if (waitsOf(c2, p.melds.length + 1, own).join() === p.waits.join()) a.ankan.push(t);
         }
       }
       if (!p.riichi) p.melds.forEach(function (m) { if (m.k === 'pon') ids.forEach(function (i) { if (T(i) === m.t) a.kakan.push(i); }); });
@@ -484,7 +485,7 @@ var MJ = (function () {
     if (isClosed(p) && G.scores[q] >= 1000 && rem >= 4 && shanten(c, p.melds.length) <= 0) {
       for (t = 0; t < 34; t++) if (c[t]) {
         c[t]--;
-        if (waitsOf(c, p.melds.length).length) ids.forEach(function (i) { if (T(i) === t) a.riichi.push(i); });
+        if (waitsOf(c, p.melds.length, own).length) ids.forEach(function (i) { if (T(i) === t) a.riichi.push(i); });
         c[t]++;
       }
     }
@@ -973,7 +974,9 @@ function load(k,d){try{var v=JSON.parse(localStorage.getItem('mj.'+k));return v|
 function store(k,v){try{if(v===null)localStorage.removeItem('mj.'+k);else localStorage.setItem('mj.'+k,JSON.stringify(v))}catch(e){}}
 var S=load('set',{}),G=load('game',null),REC=load('rec',[0,0,0,0]);
 for(var k0 in DEF)if(!(k0 in S))S[k0]=DEF[k0];
-if(G&&G.v!==1)G=null;
+function sane(g){try{return g.v===1&&g.opts&&g.P.length===4&&g.wall.length===136&&g.scores.length===4&&/^(draw|act|claim|handEnd)$/.test(g.phase)&&g.P.every(function(p){return p.hand.length>0&&p.melds&&p.river&&p.waits})&&(g.phase!=='handEnd'||g.result)}catch(e){return false}}
+if(G&&!sane(G))G=null;
+if(!Array.isArray(REC)||REC.length!==4||!REC.every(function(x){return typeof x==='number'}))REC=[0,0,0,0];
 var timer=0,sel=-1,rmode=false,chooser=null,lock=0,playing=false;
 function save(){store('game',G&&G.phase!=='gameEnd'?G:null)}
 /* ---------- 音 ---------- */
@@ -993,9 +996,11 @@ function layout(){
   var hh=phone?tw*1.36*2+30:Math.min(78,(w-60)/14.5)*1.36+24;
   var bh=phone?128:96,fs=phone?13:land?18:19;
   var th=h-bh-hh-16;
-  var rw=Math.min((w-16)/(cols*2+10+2.6),(th-(phone?120:150))/(6*1.42+1.1),50);
+  var rw=Math.min((w-16)/(cols*2+10+2.6),(th-(phone?150:158))/(6*1.42+1.1),50);
   function set(k,v){st.setProperty('--'+k,v)}
-  set('tw',tw+'px');set('hh',hh+'px');set('bh',bh+'px');set('rw',rw+'px');set('fs',fs+'px');
+  set('tw',tw+'px');
+  var mu=0;if(G)G.P[0].melds.forEach(function(m){mu+=m.ids.length+.4});
+  set('mw',(phone&&mu?Math.min(tw*.64,(w-36-8*G.P[0].melds.length)/mu):tw*.64)+'px');set('hh',hh+'px');set('bh',bh+'px');set('rw',rw+'px');set('fs',fs+'px');
   set('sw',(rw*(cols+.75))+'px');set('bw',phone?'72px':'116px');set('bb',phone?'50px':'68px');set('bf',phone?'20px':'28px');
   ['r1','r3'].forEach(function(i){$(i).style.width=rw*(cols+.45)+'px';$(i).style.setProperty('--rows',land?4:5)});
   ['r0','r2'].forEach(function(i){$(i).style.width=rw*10.45+'px';$(i).style.setProperty('--rows',th-150>rw*1.42*6?3:2)});
@@ -1114,7 +1119,7 @@ var OPS={
   chi:function(){choose(G.ask.chi.map(function(u){return{ids:u.slice().sort(function(x,y){return x-y}),f:function(){reply({k:'chi',use:u})}}}))},
   pick:function(e){chooser[+e.getAttribute('data-n')].f()},
   nocall:function(){G.noCall=!G.noCall;if(G.noCall&&G.ask&&!G.ask.ron)reply({k:'pass'});else render()},
-  menu:menu,next:function(){$('dlg').classList.add('hide');MJ.nextHand(G);G.noCall=false;go(300)},
+  menu:menu,next:function(){if(!G||G.phase!=='handEnd')return;$('dlg').classList.add('hide');MJ.nextHand(G);G.noCall=false;go(300)},
   close:function(){$('dlg').classList.add('hide');if(!playing&&G&&!$('game').classList.contains('hide')){playing=true;if(G.phase==='handEnd')showResult();else go()}else if(!playing)title()},
   home:function(){playing=false;clearTimeout(timer);title()},
   resume:function(){start(G)},
