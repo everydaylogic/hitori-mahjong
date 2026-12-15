@@ -1,4 +1,4 @@
-var V = 'mahjong-0563ee48';
+var V = 'mahjong-9c060eac';
 var FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) {
