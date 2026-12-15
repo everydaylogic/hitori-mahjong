@@ -83,7 +83,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ov{position:absolute;z-index:10;top:0;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)}
 .ov.dim{background:rgba(6,24,18,.72)}
 .ov.full{background:var(--felt)}
-.card{margin:auto;width:100%;max-width:760px;background:var(--ivory);color:var(--ink);border-radius:18px;padding:20px 24px}
+#dlg{overflow:hidden}
+.card{margin:auto;width:100%;max-width:760px;background:var(--ivory);color:var(--ink);border-radius:18px;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.body{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 24px 14px}
+.foot{flex:none;padding:0 24px 20px;border-top:2px solid #ddd2ad}
 .card h2{font-size:30px;line-height:1.3}
 .big{display:block;width:100%;min-height:76px;margin-top:14px;border-radius:14px;background:var(--red);color:#fff;font-size:30px;font-weight:700;box-shadow:0 5px 0 #8d2114}
 .big.sec{background:#fff;color:var(--ink);font-size:24px;min-height:64px;box-shadow:0 4px 0 #b9ad88}
@@ -117,7 +120,7 @@ h3{margin-top:22px;font-size:22px;color:var(--red)}
 .sc .up{color:#14603f;font-weight:700}.sc .dn{color:var(--red)}
 .sc tr.me{font-weight:700}
 .win2{margin-top:18px;padding-top:14px;border-top:3px solid var(--ink)}
-@media(max-width:600px){#s1,#s3{padding-top:50px}#info{padding:6px 10px}#info .d{margin-left:10px}#menuB{min-width:0;min-height:44px;padding:0 8px;font-size:14px}.card{padding:16px 14px}.ys{font-size:17px;column-gap:14px}.sc{font-size:18px}.seg button{font-size:17px;min-height:48px}.yk{font-size:15px;grid-template-columns:7.5em 3.2em minmax(0,1fr)}#title h1{font-size:48px;margin:12px 0}}
+@media(max-width:600px){.body{padding:16px 14px 10px}.foot{padding:0 14px 14px}#s1,#s3{padding-top:50px}#info{padding:6px 10px}#info .d{margin-left:10px}#menuB{min-width:0;min-height:44px;padding:0 8px;font-size:14px}.ys{font-size:17px;column-gap:14px}.sc{font-size:18px}.seg button{font-size:17px;min-height:48px}.yk{font-size:15px;grid-template-columns:7.5em 3.2em minmax(0,1fr)}#title h1{font-size:48px;margin:12px 0}}
 @media(max-height:820px) and (min-width:900px){#title h1{font-size:50px;margin:10px 0 8px}.big{min-height:66px}}
 </style>
 </head>
@@ -1125,15 +1128,16 @@ var OPS={
   resume:function(){start(G)},
   neu:function(){if(G&&G.phase!=='gameEnd'&&!(this&&this.force))confirmBox('途中の対局をやめて、<br>新しく始めますか？','新しく始める',fresh);else fresh()},
   settings:settings,yaku:yakuList,
-  reset:function(){for(var k in DEF)S[k]=DEF[k];store('set',S);settings()},
+  up:function(){if($('title').classList.contains('hide'))menu();else title()},
+  reset:function(){confirmBox('設定とルールを、<br>すべてはじめの状態に戻しますか？','はじめの状態に戻す',function(){for(var k in DEF)S[k]=DEF[k];store('set',S);if(G)G.opts.level=S.level;settings()},settings)},
   yes:function(){var f=yesF;yesF=null;$('dlg').classList.add('hide');f&&f()},
   no:function(){$('dlg').classList.add('hide');if(backF)backF()}
 };
 function fresh(){start(MJ.newGame(S))}
 var yesF=null,backF=null;
-function dlg(h){$('dlg').innerHTML='<div class="card">'+h+'</div>';$('dlg').classList.remove('hide');$('dlg').scrollTop=0}
-function confirmBox(t,y,f,b){yesF=f;backF=b||null;dlg('<h2 style="text-align:center;padding:14px 0">'+t+'</h2><button class="big" data-a="yes">'+y+'</button><button class="big sec" data-a="no">もどる</button>')}
-function menu(){playing=false;clearTimeout(timer);dlg('<h2>メニュー</h2><button class="big" data-a="close">つづける</button><button class="big sec" data-a="settings">設定とルール</button><button class="big sec" data-a="yaku">役の一覧</button><button class="big sec" data-a="home">はじめの画面へ</button>')}
+function dlg(h,f){$('dlg').innerHTML='<div class="card"><div class="body">'+h+'</div><div class="foot">'+f+'</div></div>';$('dlg').classList.remove('hide')}
+function confirmBox(t,y,f,b){yesF=f;backF=b||null;dlg('<h2 style="text-align:center;padding:14px 0">'+t+'</h2>','<button class="big" data-a="yes">'+y+'</button><button class="big sec" data-a="no">もどる</button>')}
+function menu(){playing=false;clearTimeout(timer);dlg('<h2>メニュー</h2>','<button class="big" data-a="close">つづける</button><button class="big sec" data-a="settings">設定とルール</button><button class="big sec" data-a="yaku">役の一覧</button><button class="big sec" data-a="home">はじめの画面へ</button>')}
 /* ---------- 結果 ---------- */
 function scoreTable(R){
   return '<table class="sc">'+[0,1,2,3].map(function(q){var d=R.delta[q];return '<tr class="'+(q?'':'me')+'"><td>'+W[MJ.seatWind(G,q)-27]+'　'+NAMES[q]+'</td><td class="'+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+'+d:d<0?'−'+-d:'')+'</td><td>'+G.scores[q]+'</td></tr>'}).join('')+'</table>';
@@ -1154,12 +1158,12 @@ function showResult(){
     if(!R.tenpai.length)h+='<p>全員ノーテン</p>';
     R.tenpai.forEach(function(q){h+='<div style="margin-top:8px">'+NAMES[q]+'　テンパイ</div>'+handRow(G.P[q],-1,q)});
   }else h='<h2>'+R.name+'で流局</h2><p>もう一度配り直します。</p>';
-  dlg(h+scoreTable(R)+'<button class="big" data-a="next">次へ</button>');
+  dlg(h+scoreTable(R),'<button class="big" data-a="next">次へ</button>');
 }
 function showEnd(){
   var r=MJ.ranking(G),me=r.indexOf(0);
   if(!G.done){G.done=true;REC[me]++;store('rec',REC)}store('game',null);
-  dlg('<h2>'+(me===0?'おめでとうございます！ 1位です':'あなたは'+(me+1)+'位でした')+'</h2><table class="sc">'+r.map(function(q,i){return '<tr class="'+(q?'':'me')+'"><td>'+(i+1)+'位　'+NAMES[q]+'</td><td>'+G.scores[q]+'点</td></tr>'}).join('')+'</table><button class="big" data-a="neu">もう一度遊ぶ</button><button class="big sec" data-a="home">はじめの画面へ</button>');
+  dlg('<h2>'+(me===0?'おめでとうございます！ 1位です':'あなたは'+(me+1)+'位でした')+'</h2><table class="sc">'+r.map(function(q,i){return '<tr class="'+(q?'':'me')+'"><td>'+(i+1)+'位　'+NAMES[q]+'</td><td>'+G.scores[q]+'点</td></tr>'}).join('')+'</table>','<button class="big" data-a="neu">もう一度遊ぶ</button><button class="big sec" data-a="home">はじめの画面へ</button>');
   if(me===0)chime([523,659,784,1047,1319]);
 }
 /* ---------- 設定 ---------- */
@@ -1186,13 +1190,13 @@ var SET=[
 ];
 function seg(k,o){return '<div class="seg">'+o.map(function(x,i){return '<button data-s="'+k+'" data-i="'+i+'" class="'+(S[k]===x[1]?'on':'')+'">'+x[0]+'</button>'}).join('')+'</div>'}
 function opts(k){for(var i=0;i<SET.length;i++)if(SET[i][0]===k)return SET[i][3]}
-function settings(){dlg('<h2>設定とルール</h2>'+SET.map(function(r){return r[0]==='h'?'<h3>'+r[1]+'</h3>':'<div class="set"><strong>'+r[1]+'</strong>'+(r[2]?'<p>'+r[2]+'</p>':'<p></p>')+seg(r[0],r[3])+'</div>'}).join('')+'<button class="big" data-a="close">決定</button><button class="big sec" data-a="reset">はじめの設定に戻す</button>')}
+function settings(){dlg('<h2>設定とルール</h2>'+SET.map(function(r){return r[0]==='h'?'<h3>'+r[1]+'</h3>':'<div class="set"><strong>'+r[1]+'</strong>'+(r[2]?'<p>'+r[2]+'</p>':'<p></p>')+seg(r[0],r[3])+'</div>'}).join('')+'<button class="big sec" data-a="reset">はじめの設定に戻す</button>','<button class="big" data-a="up">もどる</button>')}
 var YAKU=[['1翻',[['リーチ','鳴かずにあと1枚の形になり、1000点を出して宣言'],['一発','リーチの後、1巡のうちにあがる'],['ツモ','鳴かずに自分で引いてあがる（門前清自摸和）'],['平和（ピンフ）','順子4組、役牌でない頭、両面待ち。鳴くとなし'],['タンヤオ','2〜8の数字牌だけ'],['一盃口','同じ順子が2組。鳴くとなし'],['役牌','白・發・中、自分の風、場の風を3枚'],['海底・河底','最後の1枚であがる'],['嶺上開花','カンで引いた牌であがる'],['槍槓','他の人が加えてカンした牌でロン']]],
 ['2翻',[['ダブルリーチ','最初の一打でリーチ'],['七対子','違う2枚組を7つ'],['三色同順','3種類の数字牌で同じ順子。鳴くと1翻'],['一気通貫','同じ種類で123・456・789。鳴くと1翻'],['チャンタ','全部の組に1・9・字牌。鳴くと1翻'],['対々和','3枚組が4つ'],['三暗刻','鳴かずに作った3枚組が3つ'],['三色同刻','3種類の数字牌で同じ3枚組'],['三槓子','カンを3回'],['小三元','白發中のうち2つを3枚組、1つを頭'],['混老頭','1・9・字牌だけ']]],
 ['3翻',[['混一色','1種類の数字牌と字牌だけ。鳴くと2翻'],['純チャンタ','全部の組に1か9。鳴くと2翻'],['二盃口','一盃口が2つ。鳴くとなし']]],
 ['6翻',[['清一色','1種類の数字牌だけ。鳴くと5翻']]],
 ['役満',[['国士無双','1・9・字牌の13種類をすべて'],['四暗刻','鳴かずに3枚組を4つ'],['大三元','白・發・中を3枚組'],['字一色','字牌だけ'],['小四喜・大四喜','東南西北を集める'],['緑一色','緑の牌（索子の23468と發）だけ'],['清老頭','1と9だけ'],['九蓮宝燈','同じ種類で1112345678999と1枚'],['四槓子','カンを4回'],['天和・地和','配られた直後、最初のツモであがる']]]];
-function yakuList(){dlg('<h2>役の一覧</h2>'+YAKU.map(function(g){return '<h3>'+g[0]+'</h3>'+g[1].map(function(y){return '<div class="yk"><b>'+y[0]+'</b><i>'+g[0]+'</i><span>'+y[1]+'</span></div>'}).join('')}).join('')+'<button class="big" data-a="close">もどる</button>')}
+function yakuList(){dlg('<h2>役の一覧</h2>'+YAKU.map(function(g){return '<h3>'+g[0]+'</h3>'+g[1].map(function(y){return '<div class="yk"><b>'+y[0]+'</b><i>'+g[0]+'</i><span>'+y[1]+'</span></div>'}).join('')}).join(''),'<button class="big" data-a="up">もどる</button>')}
 /* ---------- はじめの画面 ---------- */
 var offMsg='';
 function title(){
