@@ -9,17 +9,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="ひとり麻雀">
-<meta name="theme-color" content="#123d30">
+<meta name="theme-color" content="#1c5a45">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <!--/PWA-->
+<script>try{var s0=JSON.parse(localStorage.getItem('mj.set'))||{};if(s0.felt==='olive')document.documentElement.className='olive'}catch(e){}</script>
 <style>
 :root{--felt:#1c5a45;--deep:#123d30;--line:#3b7c65;--ivory:#fbf6e6;--face:#f6f5ef;--bar:#123d30;--bk:#c3852d;--ink:#1d2320;--red:#c8321f;--gold:#f3cf6b;--rw:40px;--tw:70px;color-scheme:light}
 html.olive{--red:#93382f;--gold:#dcc27a;--felt:#727137;--deep:#43431d;--line:#9a9a5c;--bar:#66652f;--face:#f3f3f0}
 .olive #hand{--face:#dededb}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--deep)}
+html,body{height:100%;overflow:hidden;background:var(--felt)}
 body{position:fixed;top:0;left:0;right:0;bottom:0;color:#fff;font:18px/1.5 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;border:0;background:none;touch-action:manipulation;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -56,6 +57,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .back{display:block;flex:none;width:calc(var(--rw)*.42);height:calc(var(--rw)*.6);margin-right:1px;border-radius:3px;background:var(--bk);border-top:3px solid var(--ivory)}
 .row{display:flex;flex-wrap:wrap}
 /* 卓 */
+#game::before,#game::after{content:'';position:absolute;left:0;right:0}
+#game::before{bottom:100%;height:env(safe-area-inset-top);background:var(--felt)}
+#game::after{top:100%;height:env(safe-area-inset-bottom);background:var(--bar)}
 #game{position:absolute;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);display:flex;flex-direction:column;background:var(--felt)}
 #table{flex:1 1 0;min-height:0;display:grid;grid-template-columns:var(--sw) minmax(0,1fr) var(--sw);padding:8px}
 .col{display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -975,7 +979,8 @@ for(var k0 in DEF)if(!(k0 in S))S[k0]=DEF[k0];
 function sane(g){try{return g.v===1&&g.opts&&g.P.length===4&&g.wall.length===136&&g.scores.length===4&&/^(draw|act|claim|handEnd)$/.test(g.phase)&&g.P.every(function(p){return p.hand.length>0&&p.melds&&p.river&&p.waits})&&(g.phase!=='handEnd'||g.result)}catch(e){return false}}
 if(G&&!sane(G))G=null;
 if(!Array.isArray(REC)||REC.length!==4||!REC.every(function(x){return typeof x==='number'}))REC=[0,0,0,0];
-function look(){document.documentElement.classList.toggle('solid',!!S.solid);document.documentElement.classList.toggle('olive',S.felt==='olive')}
+function look(){document.documentElement.classList.toggle('solid',!!S.solid);document.documentElement.classList.toggle('olive',S.felt==='olive');
+  var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',S.felt==='olive'?'#727137':'#1c5a45')}
 look();
 var timer=0,sel=-1,rmode=false,chooser=null,lock=0,playing=false;
 function save(){store('game',G&&G.phase!=='gameEnd'?G:null)}
