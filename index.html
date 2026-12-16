@@ -31,10 +31,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lay.cw .t{transform:rotate(90deg);--sh:calc(var(--w)*.06) 0 0 #c9b98c}
 .lay.up{height:calc(var(--w)*1.36)}
 .lay.up .t{top:0;transform:none;--sh:0 calc(var(--w)*.06) 0 #c9b98c}
+/* 向かいの人の捨て牌を向こう向きに: 右から左、手前の段から奥へ */
+.river.far{flex-direction:row-reverse;flex-wrap:wrap-reverse}
+.far>.t{transform:rotate(180deg);--sh:0 calc(var(--w)*-.06) 0 #c9b98c,0 calc(var(--w)*-.09) 3px rgba(0,0,0,.45)}
+.far .side .t{transform:rotate(90deg);--sh:calc(var(--w)*.06) 0 0 #c9b98c}
 /* 立体の牌: 白い側面とだいだい色の背 */
 .solid .t{--sh:inset 0 calc(var(--w)*.035) 0 #fff,0 calc(var(--w)*.1) 0 #d3ccba,0 calc(var(--w)*.18) 0 #cf8526,calc(var(--w)*.05) calc(var(--w)*.22) 4px rgba(0,0,0,.5)}
 .solid .side .t,.solid .lay .t{--sh:inset calc(var(--w)*-.035) 0 0 #fff,calc(var(--w)*-.1) 0 0 #d3ccba,calc(var(--w)*-.18) 0 0 #cf8526,calc(var(--w)*-.22) calc(var(--w)*.05) 4px rgba(0,0,0,.5)}
 .solid .lay.cw .t{--sh:inset calc(var(--w)*.035) 0 0 #fff,calc(var(--w)*.1) 0 0 #d3ccba,calc(var(--w)*.18) 0 0 #cf8526,calc(var(--w)*.22) calc(var(--w)*-.05) 4px rgba(0,0,0,.5)}
+.solid .far .side .t{--sh:inset calc(var(--w)*.035) 0 0 #fff,calc(var(--w)*.1) 0 0 #d3ccba,calc(var(--w)*.18) 0 0 #cf8526,calc(var(--w)*.22) calc(var(--w)*-.05) 4px rgba(0,0,0,.5)}
+.solid .far>.t{--sh:inset 0 calc(var(--w)*-.035) 0 #fff,0 calc(var(--w)*-.1) 0 #d3ccba,0 calc(var(--w)*-.18) 0 #cf8526,calc(var(--w)*-.05) calc(var(--w)*-.22) 4px rgba(0,0,0,.5)}
 .solid .lay.up .t{--sh:inset 0 calc(var(--w)*.035) 0 #fff,0 calc(var(--w)*.1) 0 #d3ccba,0 calc(var(--w)*.18) 0 #cf8526,calc(var(--w)*.05) calc(var(--w)*.22) 4px rgba(0,0,0,.5)}
 .solid .river .t,.solid .river .side{margin-bottom:calc(var(--rw)*.2)}
 .solid .opp .meld{margin-bottom:calc(var(--w)*.1)}
@@ -149,7 +155,7 @@ h3{margin-top:22px;font-size:22px;color:var(--red)}
 .sc tr.me{font-weight:700}
 .win2{margin-top:18px;padding-top:14px;border-top:3px solid var(--ink)}
 @media(max-width:600px){#info.ctr{margin:3px 0;padding:3px;grid-column-gap:2px}#info.ctr .s{font-size:13px;padding:0 1px}#info.ctr .k{font-size:15px}#info.ctr .n{font-size:12px}#info.ctr .d{margin-left:4px;font-size:10px}#info.ctr .n,#info.ctr .k{letter-spacing:-.03em}.body{padding:16px 14px 10px}.foot{padding:0 14px 14px}#s1,#s3{padding-top:50px}#info{padding:6px 10px}#info .d{margin-left:10px}#menuB{min-width:0;min-height:44px;padding:0 8px;font-size:14px}.ys{font-size:17px;column-gap:14px}.sc{font-size:18px}.seg button{font-size:17px;min-height:48px}.yk{font-size:15px;grid-template-columns:7.5em 3.2em minmax(0,1fr)}#title h1{font-size:48px;margin:12px 0}}
-@media(min-width:601px) and (max-width:760px){#info.ctr{grid-column-gap:2px;padding:4px}#info.ctr .s{font-size:16px;padding:0 2px}#info.ctr .k{font-size:17px}#info.ctr .n{font-size:13px}#info.ctr .d{margin-left:6px;font-size:12px}}
+@media(min-width:601px) and (max-width:760px){#s1,#s3{padding-top:54px}#info.ctr{grid-column-gap:2px;padding:4px}#info.ctr .s{font-size:16px;padding:0 2px}#info.ctr .k{font-size:17px}#info.ctr .n{font-size:13px}#info.ctr .d{margin-left:6px;font-size:12px}}
 @media(max-height:820px) and (min-width:900px){#title h1{font-size:50px;margin:10px 0 8px}.big{min-height:66px}}
 </style>
 </head>
@@ -1001,7 +1007,7 @@ function face(id,cls){var t=id>>2,n=red()&&MJ.isRed(id)?'r'+((t/9)|0):t;return '
 function red(){return G&&G.opts.red}
 function faceT(t){return face(t*4+3)}
 /* ---------- 設定と保存 ---------- */
-var DEF={length:'east',level:0,kuitan:true,red:false,ippatsu:true,tobi:true,doubleRon:true,tenpaiRenchan:true,abort:true,extend:false,kiriage:false,nagashi:true,speed:1,tap:1,hint:true,vol:2,spos:'plate',turned:false,solid:false};
+var DEF={length:'east',level:0,kuitan:true,red:false,ippatsu:true,tobi:true,doubleRon:true,tenpaiRenchan:true,abort:true,extend:false,kiriage:false,nagashi:true,speed:1,tap:1,hint:true,vol:2,spos:'plate',turned:false,far:false,solid:false};
 function load(k,d){try{var v=JSON.parse(localStorage.getItem('mj.'+k));return v||d}catch(e){return d}}
 function store(k,v){try{if(v===null)localStorage.removeItem('mj.'+k);else localStorage.setItem('mj.'+k,JSON.stringify(v))}catch(e){}}
 var S=load('set',{}),G=load('game',null),REC=load('rec',[0,0,0,0]);
@@ -1041,6 +1047,7 @@ function layout(){
   set('mw',(phone&&mu?Math.min(tw*.64,(w-36-8*G.P[0].melds.length)/mu):tw*.64)+'px');set('hh',hh+'px');set('bh',bh+'px');set('rw',rw+'px');set('fs',fs+'px');set('lh',lh);set('ds',Math.min(.85,(w<760?1.5:2)/(G?G.kans+1:1)));
   set('sw',(rw*(cols+.75))+'px');set('bw',phone?'72px':'116px');set('bb',phone?'50px':'68px');set('bf',phone?'20px':'28px');
   ['r1','r3'].forEach(function(i){$(i).style.width=rw*(cols+.45)+'px';$(i).style.setProperty('--rows',S.turned?(land?6:8):land?4:5);$(i).classList.toggle('turned',!!S.turned)});
+  $('r2').classList.toggle('far',!!S.far);
   ['r0','r2'].forEach(function(i){$(i).style.width=rw*10.45+'px';$(i).style.setProperty('--rows',th-(center()?250:150)>rw*lh*6?3:2)});
 }
 /* ---------- 表示 ---------- */
@@ -1219,6 +1226,7 @@ var SET=[
   ['h','見た目'],
   ['spos','持ち点の位置','「卓の中央」にすると、4人の点が真ん中に集まります。',[['名前の横','plate'],['卓の中央','center']]],
   ['turned','左右の人の捨て牌','「横向き」にすると、本物の卓と同じように寝かせて並べます。',[['こちら向き',false],['横向き',true]]],
+  ['far','向かいの人の捨て牌','「向こう向き」にすると、本物の卓と同じように逆さまに見えます。',[['こちら向き',false],['向こう向き',true]]],
   ['solid','牌の見た目','',[['平ら',false],['立体',true]]],
   ['h','遊びやすさ'],
   ['level','相手の強さ','対局の途中でも変えられます。',[['よわい',0],['ふつう',1],['つよい',2]]],
