@@ -20,7 +20,7 @@
 html.olive{--red:#93382f;--gold:#dcc27a;--felt:#727137;--deep:#43431d;--line:#9a9a5c;--bar:#66652f;--face:#f3f3f0}
 .olive #hand{--face:#dededb}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--felt)}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--felt)}
 body{position:fixed;top:0;left:0;right:0;bottom:0;color:#fff;font:18px/1.5 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;border:0;background:none;touch-action:manipulation;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -68,6 +68,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #mid{align-items:center;justify-content:space-between}
 .plate{display:flex;align-items:center;white-space:nowrap;padding:3px 10px;border-radius:8px;background:var(--deep);font-size:var(--fs);line-height:1.35;border:3px solid transparent}
 .plate.on{border-color:var(--gold)}
+#s1 .plate,#s3 .plate{max-width:100%;flex-wrap:wrap;row-gap:2px}
+#s1 .plate>*,#s3 .plate>*{white-space:nowrap}
 .plate b{font-weight:700;margin-right:.45em}
 .plate .wd{display:inline-block;min-width:1.5em;text-align:center;border-radius:4px;background:var(--line);margin-right:.4em}
 .plate .wd.oya{background:var(--red)}
@@ -118,18 +120,27 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #hand button.dr{margin-left:calc(var(--tw)*.28)}
 #hand button.gone{visibility:hidden}
 #hand button.off .t{opacity:.42}
+/* 押した瞬間に少し沈む(指を離すまで待たない) */
+#hand button .t{transition:transform 100ms ease-out}
+#hand button:not(.off):not(.gone):active .t{transform:translateY(4px)}
+#hand button.sel:not(.off):active .t{transform:translateY(-10px)}
+.seg button{transition:background-color 100ms ease-out}
+.seg button:not(.on):active{background:#e4dab4}
+.tog:active,#menuB:active{background:rgba(255,255,255,.18)}
+.tog.on:active{background:#c9ad55}
+.b:active,.big:active{transition:transform 60ms ease-out}
 #hand button.sel{transform:translateY(-14px)}
 #hand button.ok .t{box-shadow:0 0 0 4px var(--gold),var(--sh)}
 #hand .ms{display:flex;margin-left:12px;--w:var(--mw)}
 #menuB{position:absolute;z-index:5;left:10px;top:10px;min-width:92px;min-height:48px;border-radius:10px;background:var(--deep);border:2px solid var(--line);font-size:18px}
 #call{position:absolute;z-index:8;padding:6px 28px;border-radius:16px;background:var(--ivory);color:var(--red);font-size:44px;font-weight:800;line-height:1.4;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 /* 画面 */
-.ov{position:absolute;z-index:10;top:0;left:0;right:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)}
+.ov{position:absolute;z-index:10;top:0;left:0;right:0;bottom:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)}
 .ov.dim{background:rgba(6,24,18,.72)}
 .ov.full{background:var(--felt)}
 #dlg{overflow:hidden}
 .card{margin:auto;width:100%;max-width:760px;background:var(--ivory);color:var(--ink);border-radius:18px;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
-.body{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 24px 14px}
+.body{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:20px 24px 14px}
 .foot{flex:none;padding:0 24px 20px;border-top:2px solid #ddd2ad}
 .card h2{font-size:30px;line-height:1.3}
 .big{display:block;width:100%;min-height:76px;margin-top:14px;border-radius:14px;background:var(--red);color:#fff;font-size:30px;font-weight:700;box-shadow:0 5px 0 #8d2114}
@@ -164,7 +175,7 @@ h3{margin-top:22px;font-size:22px;color:var(--red)}
 .sc .up{color:#14603f;font-weight:700}.sc .dn{color:var(--red)}
 .sc tr.me{font-weight:700}
 .win2{margin-top:18px;padding-top:14px;border-top:3px solid var(--ink)}
-@media(max-width:600px){.stackp{min-height:0}#info.ctr{margin:3px 0;padding:3px;grid-column-gap:2px}#info.ctr .s{font-size:13px;padding:0 1px}#info.ctr .k{font-size:15px}#info.ctr .n{font-size:12px}#info.ctr .d{margin-left:4px;font-size:10px}#info.ctr .n,#info.ctr .k{letter-spacing:-.03em}.body{padding:16px 14px 10px}.foot{padding:0 14px 14px}#s1,#s3{padding-top:50px}#info{padding:6px 10px}#info .d{margin-left:10px}#menuB{min-width:0;min-height:44px;padding:0 8px;font-size:14px}.ys{font-size:17px;column-gap:14px}.sc{font-size:18px}.seg button{font-size:17px;min-height:48px}.yk{font-size:15px;grid-template-columns:7.5em 3.2em minmax(0,1fr)}#title h1{font-size:48px;margin:12px 0}}
+@media(max-width:600px){.stackp{min-height:0;padding:3px 5px}#info.ctr .d{font-size:0}#info.ctr .s{font-size:12px}#info.ctr{margin:3px 0;padding:3px;grid-column-gap:2px}#info.ctr .s{font-size:13px;padding:0 1px}#info.ctr .k{font-size:15px}#info.ctr .n{font-size:12px}#info.ctr .d{margin-left:4px;font-size:10px}#info.ctr .n,#info.ctr .k{letter-spacing:-.03em}.body{padding:16px 14px 10px}.foot{padding:0 14px 14px}#s1,#s3{padding-top:50px}#info{padding:6px 10px}#info .d{margin-left:10px}#menuB{min-width:0;min-height:44px;padding:0 8px;font-size:14px}.ys{font-size:17px;column-gap:14px}.sc{font-size:18px}.seg button{font-size:17px;min-height:48px}.yk{font-size:15px;grid-template-columns:7.5em 3.2em minmax(0,1fr)}#title h1{font-size:48px;margin:12px 0}}
 @media(min-width:601px) and (max-width:760px){#s1,#s3{padding-top:54px}#info.ctr{grid-column-gap:2px;padding:4px}#info.ctr .s{font-size:16px;padding:0 2px}#info.ctr .k{font-size:17px}#info.ctr .n{font-size:13px}#info.ctr .d{margin-left:6px;font-size:12px}}
 @media(max-height:820px) and (min-width:900px){#title h1{font-size:50px;margin:10px 0 8px}.big{min-height:66px}}
 </style>
@@ -1252,6 +1263,7 @@ document.addEventListener('click',function(e){
   if(t!==null){if(playing)tapTile(press&&press.b===b?press.id:+t);press=null;return}
   if(a&&OPS[a])OPS[a](b);
 });
+document.addEventListener('touchstart',function(){},{passive:true}); /* iPadで :active を効かせるため */
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
 document.addEventListener('dblclick',function(e){e.preventDefault()});
 function rs(){GW=0;if(G&&!$('game').classList.contains('hide'))render()}
