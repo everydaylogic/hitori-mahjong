@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <!--/PWA-->
-<script>try{var s0=JSON.parse(localStorage.getItem('mj.set'))||{};if(s0.felt==='olive')document.documentElement.className='olive'}catch(e){}</script>
+<script>try{var s0=JSON.parse(localStorage.getItem('hitori-mahjong.set')||localStorage.getItem('mj.set'))||{};if(s0.felt==='olive')document.documentElement.className='olive'}catch(e){}</script>
 <style>
 :root{--felt:#1c5a45;--deep:#123d30;--line:#3b7c65;--ivory:#fbf6e6;--face:#f6f5ef;--bar:#123d30;--bk:#c3852d;--ink:#1d2320;--red:#c8321f;--gold:#f3cf6b;--rw:40px;--tw:70px;color-scheme:light}
 html.olive{--red:#93382f;--gold:#dcc27a;--felt:#727137;--deep:#43431d;--line:#9a9a5c;--bar:#66652f;--face:#f3f3f0}
@@ -571,8 +571,11 @@ var MJ = (function () {
       var same = p.hand.filter(function (i) { return T(i) === t; });
       if (same.length >= 2) {
         var plain = same.filter(function (i) { return !isRed(i); }), red = same.filter(isRed);
-        if (plain.length >= 2) o.pon.push(plain.slice(0, 2));
-        if (red.length) o.pon.push([red[0], plain[0]]);
+        if (!G.opts.red) o.pon.push(same.slice(0, 2)); /* 赤ドラなしなら五はどれも同じ */
+        else {
+          if (plain.length >= 2) o.pon.push(plain.slice(0, 2));
+          if (red.length) o.pon.push([red[0], plain[0]]);
+        }
       }
       if (same.length === 3 && G.kans < 4) o.kan = true;
       if ((L.from + 1) % 4 === q && t < 27) {
@@ -982,9 +985,13 @@ function red(){return G&&G.opts.red}
 function faceT(t){return face(t*4+3)}
 /* ---------- 設定と保存 ---------- */
 var DEF={length:'east',level:0,kuitan:true,red:false,ippatsu:true,tobi:true,doubleRon:true,tenpaiRenchan:true,abort:true,extend:false,kiriage:false,nagashi:true,speed:1,tap:1,hint:true,vol:2,spos:'plate',turned:false,far:false,solid:false,felt:'green'};
-function load(k,d){try{var v=JSON.parse(localStorage.getItem('mj.'+k));return v||d}catch(e){return d}}
-function store(k,v){try{if(v===null)localStorage.removeItem('mj.'+k);else localStorage.setItem('mj.'+k,JSON.stringify(v))}catch(e){}}
+var PF='hitori-mahjong.';
+/* 前の版の保存名(mj.)から一度だけ引き継ぐ */
+try{if(localStorage.getItem(PF+'moved')===null){['set','game','rec'].forEach(function(k){var v=localStorage.getItem('mj.'+k);if(v!==null&&localStorage.getItem(PF+k)===null)localStorage.setItem(PF+k,v)});localStorage.setItem(PF+'moved','1')}}catch(e){}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(PF+k));return v||d}catch(e){return d}}
+function store(k,v){try{if(v===null)localStorage.removeItem(PF+k);else localStorage.setItem(PF+k,JSON.stringify(v))}catch(e){}}
 var S=load('set',{}),G=load('game',null),REC=load('rec',[0,0,0,0]);
+if(!S||typeof S!=='object'||Array.isArray(S))S={};
 if(!('vol' in S)&&S.sound===false)S.vol=0;delete S.sound; /* 前の版の「音なし」を引き継ぐ */
 for(var k0 in DEF)if(!(k0 in S))S[k0]=DEF[k0];
 function sane(g){try{return g.v===1&&g.opts&&g.P.length===4&&g.wall.length===136&&g.scores.length===4&&/^(draw|act|claim|handEnd)$/.test(g.phase)&&g.P.every(function(p){return p.hand.length>0&&p.melds&&p.river&&p.waits})&&(g.phase!=='handEnd'||g.result)}catch(e){return false}}
@@ -1075,7 +1082,8 @@ function render(){
       ok=my&&!auto&&(rmode?a.riichi:a.discards).indexOf(id)>=0,
       c=i>=cap?'hide':(i===cap-1?'dr ':'')+(id<0?'gone':(sel===id?'sel ':'')+(rmode&&ok?'ok ':'')+(my&&!auto&&!ok?'off':''));
     if(bt.className!==c)bt.className=c;
-    if(bt.getAttribute('data-t')!==String(id)){bt.setAttribute('data-t',id);bt.innerHTML=id<0?'<i class="t"></i>':face(id)}
+    var fk=id+(red()?'r':'');
+    if(bt.getAttribute('data-k')!==fk){bt.setAttribute('data-t',id);bt.setAttribute('data-k',fk);bt.innerHTML=id<0?'<i class="t"></i>':face(id)}
   }
   var mh=p.melds.map(function(m){return meldHtml(m,0)}).join('');
   if(box.getAttribute('data-m')!==mh){box.setAttribute('data-m',mh);var od=box.querySelector('.ms');if(od)box.removeChild(od);if(mh){od=document.createElement('div');od.className='ms';od.innerHTML=mh;box.appendChild(od)}}
@@ -1137,7 +1145,7 @@ function go(extra){
     MJ.step(G);go();
   },G.phase==='claim'&&!x?d:x+d*rate());
 }
-function start(g){G=g;playing=true;sel=-1;rmode=false;chooser=null;cache={};$('title').classList.add('hide');$('dlg').classList.add('hide');$('game').classList.remove('hide');GW=0;if(g.phase==='handEnd'){G.ev=null;render();showResult()}else go(300)}
+function start(g){G=g;playing=true;sel=-1;rmode=false;chooser=null;cache={};$('hand').innerHTML='';$('hand').removeAttribute('data-m');$('title').classList.add('hide');$('dlg').classList.add('hide');$('game').classList.remove('hide');GW=0;if(g.phase==='handEnd'){G.ev=null;render();showResult()}else go(300)}
 function act(a){sel=-1;rmode=false;chooser=null;lock=Date.now()+250;MJ.act(G,a);go()}
 function reply(a){chooser=null;lock=Date.now()+250;MJ.answer(G,a);go()}
 function choose(list){if(list.length===1)list[0].f();else{chooser=list;render()}}
@@ -1158,7 +1166,15 @@ var OPS={
   pon:function(){choose(G.ask.pon.map(function(u){return{ids:u,f:function(){reply({k:'pon',use:u})}}}))},
   chi:function(){choose(G.ask.chi.map(function(u){return{ids:u.slice().sort(function(x,y){return x-y}),f:function(){reply({k:'chi',use:u})}}}))},
   pick:function(e){chooser[+e.getAttribute('data-n')].f()},
-  nocall:function(){G.noCall=!G.noCall;if(G.noCall&&G.ask&&!G.ask.ron)reply({k:'pass'});else render()},
+  nocall:function(){
+    G.noCall=!G.noCall;chooser=null;
+    if(G.phase==='claim'&&G.last&&G.last.from!==0&&!G.answer){
+      var o=MJ.claimOptions(G,0);
+      if(G.noCall){o.pon=[];o.chi=[];o.kan=false;o.any=o.ron}
+      if(!o.any){G.ask=null;reply({k:'pass'});return}
+      G.ask=o;
+    }
+    save();render()},
   menu:menu,next:function(){if(!G||G.phase!=='handEnd')return;$('dlg').classList.add('hide');MJ.nextHand(G);G.noCall=false;go(300)},
   close:function(){$('dlg').classList.add('hide');if(!playing&&G&&!$('game').classList.contains('hide')){playing=true;if(G.phase==='handEnd')showResult();else go()}else if(!playing)title()},
   home:function(){playing=false;clearTimeout(timer);title()},
@@ -1232,6 +1248,9 @@ var SET=[
   ['kiriage','切り上げ満貫','30符4翻と60符3翻を満貫にします。',AN],
   ['nagashi','流し満貫','捨てた牌が1・9・字牌だけで、一度も鳴かれずに流局すると満貫の点がもらえます。',AN]
 ];
+/* 保存されていた設定に、選べない値があれば初期値に戻す */
+function tidy(){SET.forEach(function(x){if(x[3]&&!x[3].some(function(o){return o[1]===S[x[0]]}))S[x[0]]=DEF[x[0]]});if([1,2,3].indexOf(S.last)<0)delete S.last}
+tidy();look();
 function seg(k,o){return '<div class="seg">'+o.map(function(x,i){return '<button data-s="'+k+'" data-i="'+i+'" class="'+(S[k]===x[1]?'on':'')+'">'+x[0]+'</button>'}).join('')+'</div>'}
 function opts(k){for(var i=0;i<SET.length;i++)if(SET[i][0]===k)return SET[i][3]}
 function settings(){dlg('<h2>設定とルール</h2>'+SET.map(function(r){return r[0]==='h'?'<h3>'+r[1]+'</h3>':'<div class="set"><strong>'+r[1]+'</strong>'+(r[2]?'<p>'+r[2]+'</p>':'<p></p>')+seg(r[0],r[3])+'</div>'}).join('')+'<button class="big sec" data-a="reset">はじめの設定に戻す</button>','<button class="big" data-a="up">もどる</button>')}

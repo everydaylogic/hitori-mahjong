@@ -1,4 +1,4 @@
-var V = 'mahjong-112c4a3b';
+var V = 'hitori-mahjong-3a83692a';
 var FILES = ['./', './manifest.json', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) {
@@ -7,7 +7,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (k) {
-    return Promise.all(k.map(function (n) { return n !== V && n.indexOf('mahjong-') === 0 ? caches.delete(n) : null; }));
+    return Promise.all(k.map(function (n) { return n !== V && (n.indexOf('hitori-mahjong-') === 0 || /^mahjong-[0-9a-f]{8}$/.test(n)) ? caches.delete(n) : null; /* 自分の古い保存分だけ消す */ }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
