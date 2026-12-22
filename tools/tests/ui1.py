@@ -15,7 +15,7 @@ for(const q of [0,1,2,3]){u('r'+q,'#r'+q+' .t');if(q)u('o'+q,'#o'+q+' .t,#o'+q+'
 R.forEach(([n,r])=>{if(r.left<-1||r.top<-1||r.right>V.w+1||r.bottom>V.h+1)o.push(n+'はみ出し')});
 for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i][1],b=R[j][1];const x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>3&&y>3)o.push(R[i][0]+'×'+R[j][0]+' '+Math.round(x)+'x'+Math.round(y))}
 return o}'''
-sizes=[('iPad横',1080,810),('iPad横Safari',1080,736),('iPad縦',810,1080),('iPad縦Safari',810,1006),('iPad横半分',535,810),('iPad横2/3',695,810),('iPad大',1366,1024),('iPhone',390,760),('iPhone小',375,600),('iPhone横',844,390)]
+sizes=[('iPad横',1080,810),('iPad横Safari',1080,736),('iPad縦',810,1080),('iPad縦Safari',810,1006),('iPad横半分',535,810),('iPad横2/3',695,810),('iPad大',1366,1024),('iPhone',390,760),('iPhone小',375,600)]
 with sync_playwright() as p:
     b=p.chromium.launch()
     for n,w,h in sizes:

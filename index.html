@@ -134,6 +134,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #hand .ms{display:flex;margin-left:12px;--w:var(--mw)}
 #menuB{position:absolute;z-index:5;left:10px;top:10px;min-width:92px;min-height:48px;border-radius:10px;background:var(--deep);border:2px solid var(--line);font-size:18px}
 #call{position:absolute;z-index:8;padding:6px 28px;border-radius:16px;background:var(--ivory);color:var(--red);font-size:44px;font-weight:800;line-height:1.4;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+/* iPhoneを横にしたとき(高さが足りず遊べない)の案内。iPadは横でも高さが700以上あるので出ない */
+#turn{display:none;position:fixed;z-index:30;top:0;left:0;right:0;bottom:0;background:var(--felt);align-items:center;justify-content:center;text-align:center;font-size:18px;line-height:1.7}
+#turn b{display:block;font-size:30px}
+@media(orientation:landscape) and (max-height:499px){#turn{display:flex}}
 /* 画面 */
 .ov{position:absolute;z-index:10;top:0;left:0;right:0;bottom:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)}
 .ov.dim{background:rgba(6,24,18,.72)}
@@ -198,6 +202,7 @@ h3{margin-top:22px;font-size:22px;color:var(--red)}
 </div>
 <div id="title" class="ov full"></div>
 <div id="dlg" class="ov dim hide"></div>
+<div id="turn"><p><b>縦にして遊んでください</b>画面を縦に戻すと、そのまま続けられます。</p></div>
 <script>
 /* 麻雀エンジン: 画面に依存しないルール・点数計算・CPU */
 var MJ = (function () {
@@ -1134,8 +1139,12 @@ function after(){ /* 直前の出来事を音と文字で伝える */
   else if(e.k==='ryukyoku')x=700;
   return x;
 }
+/* 案内(#turn)が出ている間は対局を止める */
+var halted=false;
+function sideways(){return innerWidth>innerHeight&&innerHeight<500}
 function go(extra){
   clearTimeout(timer);if(!playing)return;
+  if(sideways()){halted=true;save();return}
   var x=Math.max(extra||0,after());save();render();
   if(G.phase==='handEnd'){timer=setTimeout(showResult,x||700);return}
   if(G.phase==='gameEnd'){showEnd();return}
@@ -1285,7 +1294,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('touchstart',function(){},{passive:true}); /* iPadで :active を効かせるため */
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
 document.addEventListener('dblclick',function(e){e.preventDefault()});
-function rs(){GW=0;if(G&&!$('game').classList.contains('hide'))render()}
+function rs(){GW=0;if(G&&!$('game').classList.contains('hide'))render();if(halted&&!sideways()){halted=false;go()}}
 window.addEventListener('resize',rs);window.addEventListener('orientationchange',function(){setTimeout(rs,300)});
 document.addEventListener('visibilitychange',function(){if(document.hidden&&G)save()});
 title();

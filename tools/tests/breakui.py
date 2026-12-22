@@ -13,7 +13,7 @@ CASES={
 CHK=open('ui1.py').read().split("CHK='''")[1].split("'''")[0]
 TXT="""()=>{const o=[];document.querySelectorAll('#game *,#dlg *').forEach(e=>{if(!e.offsetParent||!e.children.length&&!e.textContent.trim())return;const cs=getComputedStyle(e);if(cs.overflowX==='auto'||cs.overflowY==='auto')return;if(e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&!e.closest('#hand,.river,.opp'))o.push('文字が切れる '+(e.id||e.className||e.tagName)+' '+e.textContent.trim().slice(0,20))});
 const c=document.querySelector('#dlg:not(.hide) .card');if(c){const r=c.getBoundingClientRect();if(r.right>innerWidth+1||r.bottom>innerHeight+1)o.push('結果がはみ出す');const f=document.querySelector('#dlg .foot button');if(f&&f.getBoundingClientRect().bottom>innerHeight)o.push('ボタンが画面外')}return [...new Set(o)]}"""
-sizes=[('iPad横',1080,810),('iPad縦',810,1080),('iPad横Safari',1080,736),('iPhone',390,760),('iPhone横',844,390)]
+sizes=[('iPad横',1080,810),('iPad縦',810,1080),('iPad横Safari',1080,736),('iPhone',390,760)]
 looks=[{},{'spos':'center','turned':True,'far':True,'solid':True,'felt':'olive'}]
 bad=0;n=0
 with sync_playwright() as p:
