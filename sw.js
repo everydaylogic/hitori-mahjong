@@ -1,4 +1,4 @@
-var V = 'hitori-mahjong-3a83692a';
+var V = 'hitori-mahjong-fad74dc8';
 var FILES = ['./', './manifest.json', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) {
