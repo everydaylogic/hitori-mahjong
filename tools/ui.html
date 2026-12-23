@@ -521,6 +521,11 @@ document.addEventListener('gesturestart',function(e){e.preventDefault()});
 document.addEventListener('dblclick',function(e){e.preventDefault()});
 function rs(){GW=0;if(G&&!$('game').classList.contains('hide'))render();if(halted&&!sideways()){halted=false;go()}}
 window.addEventListener('resize',rs);window.addEventListener('orientationchange',function(){setTimeout(rs,300)});
+/* iPadは、閉じるときに画面の向きを一時的に変え、戻った合図を送らないことがある。卓の大きさそのものを見張り、開き直したときも測り直す */
+function chk(){var g=$('game');if(!g.classList.contains('hide')&&(g.clientWidth!==GW||g.clientHeight!==GH))rs()}
+if(window.ResizeObserver)new ResizeObserver(function(){requestAnimationFrame(chk)}).observe($('game'));
+function back(){if(!document.hidden){chk();setTimeout(chk,300);setTimeout(chk,1200)}}
+document.addEventListener('visibilitychange',back);window.addEventListener('pageshow',back);
 document.addEventListener('visibilitychange',function(){if(document.hidden&&G)save()});
 title();
 /*PWA*/

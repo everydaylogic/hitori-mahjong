@@ -12,5 +12,6 @@ echo "== 画面サイズ";       python3 ui1.py
 echo "== 極端な場面";       python3 breakui.py
 echo "== 手牌が動かないか"; python3 stable.py
 echo "== iPhoneを横にした案内"; python3 turn.py
+echo "== 閉じて開き直す";   python3 reopen.py
 echo "== でたらめ操作";     python3 monkey.py $RANDOM 60
 echo "== オフラインと更新"; python3 mig.py cr
